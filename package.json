@@ -1,0 +1,21 @@
+{
+  "name": "thai-foundation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thai Foundation flashcards \u2014 web app and iOS (Capacitor) build",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "sync": "npm run build && npx cap sync ios",
+    "ios": "npm run sync && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
