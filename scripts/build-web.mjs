@@ -2,7 +2,7 @@
 // The app itself stays at the repo root so GitHub Pages keeps serving it unchanged.
 import { cpSync, rmSync, mkdirSync } from 'node:fs';
 
-const FILES = ['index.html', 'stats.html', 'phonetics.html', 'how-to-use.html', 'foundation.js', 'fonts'];
+const FILES = ['index.html', 'stats.html', 'phonetics.html', 'how-to-use.html', 'foundation.js', 'native.js', 'fonts'];
 
 rmSync('www', { recursive: true, force: true });
 mkdirSync('www');

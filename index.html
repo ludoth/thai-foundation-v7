@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#100f0d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="foundation.js"></script>
+  <script src="native.js"></script>
   <link href="fonts/sarabun.css" rel="stylesheet">
   <style>
     /* ── Design tokens ── */
@@ -108,6 +109,21 @@
       background: var(--surface-up); color: var(--text);
     }
     .nav-menu-divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .native-only { display: none !important; }
+    .is-native .native-only { display: revert !important; }
+    .nav-menu-reminder { padding: 0 0 4px; }
+    .nav-menu-reminder b { color: var(--accent-hi); font-weight: 700; margin-left: auto; }
+    .nav-menu-reminder input[type=time] {
+      display: block; margin: 2px 12px 4px 36px; padding: 4px 8px;
+      background: var(--surface-up); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; font-family: inherit; font-size: 0.82rem; color-scheme: dark;
+    }
+    .nav-menu-reminder input[type=time]:disabled { opacity: 0.4; }
+    .btn-remind {
+      margin-top: 18px; background: none; border: 1px dashed var(--accent-bdr);
+      color: var(--accent-hi); font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      padding: 10px 16px; border-radius: 12px; cursor: pointer;
+    }
 
     /* Language switcher */
     .lang-switcher {
@@ -764,6 +780,11 @@
   <a href="stats.html">📊 <span data-i18n="linkStats">Stats</span></a>
   <a href="phonetics.html">🗣️ <span data-i18n="linkPhonetics">Phonetics</span></a>
   <a href="how-to-use.html">📖 <span data-i18n="linkHowTo">How to use</span></a>
+  <div class="nav-menu-divider native-only"></div>
+  <div class="nav-menu-reminder native-only">
+    <button onclick="toggleReminder()">🔔 <span data-i18n="reminderLabel">Daily reminder</span> <b id="reminder-state"></b></button>
+    <input type="time" id="reminder-time" aria-label="Reminder time" onchange="changeReminderTime(this.value)">
+  </div>
   <div class="nav-menu-divider"></div>
   <button onclick="resetProgress()">🔄 <span data-i18n="resetLink">reset all progress</span></button>
 </div>
@@ -981,6 +1002,7 @@
     <button class="btn-secondary" onclick="showPicker()" data-i18n="btnChangeCategories">Change categories</button>
     <button class="btn-primary"   onclick="startSession()" data-i18n="btnStudyAgain">Study again</button>
   </div>
+  <button class="btn-remind native-only" id="btn-remind" onclick="toggleReminder(true)" data-i18n="remindOffer">🔔 Remind me to practise every day</button>
 </div>
 
 <div class="reset-area">
@@ -1042,6 +1064,11 @@ const STRINGS = {
     btnChangeCategories: 'Change categories',
     btnStudyAgain:       'Study again',
     resetLink:           'reset all progress',
+    reminderLabel:       'Daily reminder',
+    reminderOn:          'On',
+    reminderOff:         'Off',
+    remindOffer:         '🔔 Remind me to practise every day',
+    reminderDenied:      'Notifications are turned off for Thai Foundation. To get reminders, allow them in iPhone Settings → Notifications → Thai Foundation.',
     newBadge:            'New',
     suspended:           'cards suspended —',
     clearAll:            'clear all',
@@ -1115,6 +1142,11 @@ const STRINGS = {
     btnChangeCategories: 'เปลี่ยนหมวดหมู่',
     btnStudyAgain:       'เรียนอีกครั้ง',
     resetLink:           'รีเซ็ตทั้งหมด',
+    reminderLabel:       'เตือนทุกวัน',
+    reminderOn:          'เปิด',
+    reminderOff:         'ปิด',
+    remindOffer:         '🔔 เตือนให้ฝึกทุกวัน',
+    reminderDenied:      'การแจ้งเตือนของ Thai Foundation ถูกปิดอยู่ หากต้องการรับการเตือน ให้เปิดใน การตั้งค่า → การแจ้งเตือน → Thai Foundation',
     newBadge:            'ใหม่',
     suspended:           'บัตรที่ถูกระงับ —',
     clearAll:            'ล้างทั้งหมด',
@@ -1154,6 +1186,8 @@ function setUILang(lang) {
   updateCompactControls();
   renderCatGrid(false);
   updateStudyHeader();
+  updateReminderUI();
+  Native.planReminders(); // reminder text follows the UI language
 }
 
 function applyStrings() {
@@ -1495,8 +1529,8 @@ function updateProgress() {
 //  STREAK
 // ═══════════════════════════════════════════
 function updateStreak() {
-  const today     = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const today     = Native.localDay(0);
+  const yesterday = Native.localDay(-1);
   if (lastDate === today) return;
   streak = (lastDate === yesterday) ? streak + 1 : 1;
   lastDate = today;
@@ -1569,6 +1603,30 @@ function toggleMenu() {
   const menu = document.getElementById('nav-menu');
   const isOpen = menu.style.display !== 'none';
   menu.style.display = isOpen ? 'none' : '';
+}
+
+// ── Daily reminder (iOS app only) ──
+function updateReminderUI() {
+  if (!Native.isNative) return;
+  const r = Native.getReminder();
+  const s = STRINGS[uiLang];
+  document.getElementById('reminder-state').textContent = r.on ? s.reminderOn : s.reminderOff;
+  const t = document.getElementById('reminder-time');
+  t.value = r.time;
+  t.disabled = !r.on;
+  // Offer on the done screen only while the reminder is off
+  document.getElementById('btn-remind').style.visibility = r.on ? 'hidden' : '';
+}
+async function toggleReminder(forceOn) {
+  const want = forceOn === true ? true : !Native.getReminder().on;
+  const r = await Native.setReminderOn(want);
+  if (r.denied) alert(STRINGS[uiLang].reminderDenied);
+  updateReminderUI();
+}
+async function changeReminderTime(time) {
+  if (!time) return;
+  await Native.setReminderTime(time);
+  updateReminderUI();
 }
 
 // Close menu on outside click
@@ -1967,9 +2025,11 @@ function toggleFlip() {
   if (!revealed) { revealCard(); return; }
   showingBack = !showingBack;
   document.getElementById('flip-card').classList.toggle('flipped', showingBack);
+  Native.haptic('tap');
 }
 
 function revealCard() {
+  Native.haptic('tap');
   revealed    = true;
   showingBack = true;
   const fc = document.getElementById('flip-card');
@@ -1993,6 +2053,7 @@ function answer_internal(correct) {
     queueSnapshot:  [...queue],
   };
   promoteCard(current.i, correct);
+  Native.haptic(correct ? 'correct' : 'again');
 
   if (correct) {
     sessionCorrect++;
@@ -2134,6 +2195,9 @@ function showDone() {
 
   updateProgress();
   fireConfetti();
+  Native.haptic('done');
+  Native.planReminders();
+  updateReminderUI();
 }
 
 function fireConfetti() {
@@ -2310,6 +2374,11 @@ document.addEventListener('keydown', e => {
   document.getElementById('lang-th').classList.toggle('active', uiLang === 'th');
   applyStrings();
   updateCompactControls();
+  if (Native.isNative) {
+    document.documentElement.classList.add('is-native');
+    updateReminderUI();
+    Native.planReminders();
+  }
 
   // Handle #study=catname deep-link from stats page
   const hashCat = (location.hash.match(/^#study=(.+)$/) || [])[1];
