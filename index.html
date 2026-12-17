@@ -2,14 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Foundation v7</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Thai Foundation</title>
   <meta name="theme-color" content="#100f0d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="foundation.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="fonts/sarabun.css" rel="stylesheet">
   <style>
     /* ── Design tokens ── */
     :root {
@@ -733,6 +731,15 @@
     .btn-tone.incorrect { border-color: var(--red); background: rgba(248,113,113,0.1); }
     .btn-tone-mark { font-size: 1.2rem; color: var(--accent-hi); font-weight: 700; }
     .btn-tone-name { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; }
+
+    /* Keep content clear of the notch / home indicator (iOS safe areas) */
+    body {
+      padding-top: calc(20px + env(safe-area-inset-top));
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      padding-left: calc(20px + env(safe-area-inset-left));
+      padding-right: calc(20px + env(safe-area-inset-right));
+    }
+    .btn-start-wrap { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body>
@@ -753,7 +760,7 @@
 </div>
 
 <!-- Nav dropdown menu — positioned relative to top-bar-right via JS -->
-<div class="nav-menu" id="nav-menu" style="display:none;position:fixed;right:20px;top:54px" role="menu">
+<div class="nav-menu" id="nav-menu" style="display:none;position:fixed;right:calc(20px + env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top))" role="menu">
   <a href="stats.html">📊 <span data-i18n="linkStats">Stats</span></a>
   <a href="phonetics.html">🗣️ <span data-i18n="linkPhonetics">Phonetics</span></a>
   <a href="how-to-use.html">📖 <span data-i18n="linkHowTo">How to use</span></a>
@@ -977,7 +984,7 @@
 </div>
 
 <div class="reset-area">
-  <div class="made-by">✦ Thai Foundation v7</div>
+  <div class="made-by">✦ Thai Foundation</div>
 </div>
 
 <script>

@@ -2,12 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Stats · Thai Foundation</title>
   <script src="foundation.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="fonts/sarabun.css" rel="stylesheet">
   <style>
     :root {
       --bg:         #100f0d;
@@ -177,6 +175,14 @@
     .weak-empty { font-size: 0.82rem; color: var(--text-dim); text-align: center; padding: 12px 0; }
 
     .made-by { margin-top: 32px; font-size: 0.68rem; color: var(--text-dim); }
+
+    /* Keep content clear of the notch / home indicator (iOS safe areas) */
+    body {
+      padding-top: calc(32px + env(safe-area-inset-top));
+      padding-bottom: calc(60px + env(safe-area-inset-bottom));
+      padding-left: calc(20px + env(safe-area-inset-left));
+      padding-right: calc(20px + env(safe-area-inset-right));
+    }
   </style>
 </head>
 <body>
@@ -238,7 +244,7 @@
   <div class="weak-list" id="weak-list"></div>
 </div>
 
-<div class="made-by">✦ Thai Foundation v7</div>
+<div class="made-by">✦ Thai Foundation</div>
 
 <script>
 const SRS_INTERVALS = [0, 1, 2, 4, 8, 16];
